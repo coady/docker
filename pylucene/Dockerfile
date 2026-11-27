@@ -1,28 +1,28 @@
-ARG VERSION=latest
-FROM python:$VERSION AS builder
+ARG PYTHON_VERSION=latest
+FROM python:$PYTHON_VERSION AS builder
+
+ARG PYLUCENE_VERSION=10.3.0
 
 RUN apt-get update \
     && apt-get install -y default-jdk-headless
 RUN pip install build setuptools
 
-WORKDIR /usr/lib/jvm
-RUN ln -s default-java temurin
+# JCC's setup.py only uses modern JDK lib when 'temurin' is in JCC_JDK
+RUN ln -s default-java /usr/lib/jvm/temurin
 
 WORKDIR /usr/src/pylucene
-RUN curl https://downloads.apache.org/lucene/pylucene/pylucene-10.0.0-src.tar.gz \
+RUN curl -fsSL https://downloads.apache.org/lucene/pylucene/pylucene-${PYLUCENE_VERSION}-src.tar.gz \
     | tar -xz --strip-components=1
 RUN cd jcc \
     && NO_SHARED=1 JCC_JDK=/usr/lib/jvm/temurin python -m build -nw \
     && pip install dist/*.whl
-RUN make all install JCC='python -m jcc' PYTHON=python NUM_FILES=16 MODERN_PACKAGING=true
+RUN make all JCC='python -m jcc' PYTHON=python NUM_FILES=16 MODERN_PACKAGING=true
 
-FROM python:$VERSION
+FROM python:$PYTHON_VERSION
 
 RUN apt-get update \
-    && apt-get install -y default-jre-headless
+    && apt-get install -y --no-install-recommends default-jre-headless
 
-WORKDIR /usr/lib/jvm
-RUN ln -s default-java temurin
+RUN ln -s default-java /usr/lib/jvm/temurin
 
-WORKDIR /
 COPY --from=builder /usr/local/lib /usr/local/lib
