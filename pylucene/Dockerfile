@@ -11,7 +11,7 @@ RUN pip install build setuptools
 RUN ln -s default-java /usr/lib/jvm/temurin
 
 WORKDIR /usr/src/pylucene
-RUN curl -fsSL https://downloads.apache.org/lucene/pylucene/pylucene-${PYLUCENE_VERSION}-src.tar.gz \
+RUN curl -fsSL https://dist.apache.org/repos/dist/dev/lucene/pylucene/10.6.1-rc1/pylucene-10.6.1-src.tar.gz \
     | tar -xz --strip-components=1
 RUN cd jcc \
     && NO_SHARED=1 JCC_JDK=/usr/lib/jvm/temurin python -m build -nw \
